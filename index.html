@@ -5,6 +5,21 @@
 <title>幸田幸｜マーダーミステリー作家</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="マーダーミステリー作家・幸田幸の作品紹介サイト。蟻集、蝉散、実象、虚象、提灯鮟鱇、逆蜻蛉。">
+<link rel="canonical" href="https://sati-nanane.github.io/kouda-sachi-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="幸田幸">
+<meta property="og:title" content="幸田幸｜マーダーミステリー作家">
+<meta property="og:description" content="マーダーミステリー作家・幸田幸の作品紹介サイト。蟻集、蝉散、実象、虚象、提灯鮟鱇、逆蜻蛉。">
+<meta property="og:url" content="https://sati-nanane.github.io/kouda-sachi-site/">
+<meta property="og:image" content="https://sati-nanane.github.io/kouda-sachi-site/img/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="背表紙に作品名が書かれた五冊の本と、筆文字の「幸田幸」">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@kouda_sachi">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Yuji+Boku&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +29,7 @@
    COLOUR white ground, ink #414141, link teal #44c2bc, faint brush grey
    TYPE 衡山毛筆フォント行書 (brush, subset) + Shippori Mincho (text), Noto Sans JP for UI
    LAYOUT centred nav, hero photo with faint 幸田幸 at right; phone stacks */
-:root{color-scheme:light;--bg:#fff;--ink:#414141;--sub:#c7c7c7;--faint:#efefef;--link:#2d9e98;--field:#f3f2f0;--line:#6f5bd3;--brush:"Kouzan Gyousho","Yuji Boku",serif}
+:root{color-scheme:light;--bg:#fff;--ink:#414141;--sub:#c7c7c7;--faint:#efefef;--link:#1f7a75;--field:#f3f2f0;--line:#6f5bd3;--brush:"Kouzan Gyousho","Yuji Boku",serif}
 @font-face{font-family:"Kouzan Gyousho";src:url(img/kouzan-gyousho.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
@@ -88,18 +103,32 @@ nav a{transition:color .3s,border-color .3s}
 .facts{font:15px/1.7 "Noto Sans JP",sans-serif;padding-bottom:4px}
 .facts p{margin:0}
 .cover{width:302px;aspect-ratio:302/404;margin-left:20px;background:#ead9be;display:flex;align-items:center;padding-top:48px;writing-mode:vertical-rl;font:56px/1 var(--brush);letter-spacing:.1em;color:var(--ink)}
-.soon{color:#999}
+.soon{color:#6b6b6b}
 .facts .note{white-space:pre-line}
 .work h2{font:inherit;margin:44px 0 4px}
 .story{margin:0;line-height:1.9;max-width:34em}
 .work ul{list-style:none;padding:0;margin:0;font-family:"Noto Sans JP",sans-serif;font-size:15px}
 .work li::before{content:"・"}
 .work li a{color:var(--link)}
-.work li span{color:#999}
+.work li span{color:#6b6b6b}
 .pager{display:flex;justify-content:space-between;margin:48px 0 0;font:15px "Noto Sans JP",sans-serif}
 .pager a{text-decoration:none}
 .pager a:hover{color:var(--link)}
 .pager .off{color:var(--sub);pointer-events:none}
+/* 作品一覧 */
+.list h1{font:400 clamp(22px,3.2vw,28px)/1.4 "Shippori Mincho",serif;margin:40px 0 28px}
+.list ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:36px 24px}
+.list li a{display:block;text-decoration:none}
+.list img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--faint);transition:transform .35s ease,box-shadow .35s ease}
+.list a:hover img,.list a:focus-visible img{transform:translateY(-4px);box-shadow:0 10px 24px #0002}
+.list b{display:block;font-weight:400;font-size:18px;margin-top:12px;line-height:1.4}
+.list b small{display:block;font-size:13px;color:#666}
+.list span{display:block;font:13px/1.7 "Noto Sans JP",sans-serif;color:#666}
+.list a:hover b{color:var(--link)}
+.view.on .list h1{animation:rise .8s ease both .1s}
+.view.on .list li{animation:rise .8s ease both;animation-delay:var(--d,0s)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.list ol{grid-template-columns:repeat(2,1fr);gap:28px 16px}.list b{font-size:16px}}
 /* 私 */
 .me{display:grid;grid-template-columns:1fr 1fr;align-items:start;margin-top:40px}
 .me h1{font:400 clamp(96px,16vw,160px)/1 var(--brush);margin:0 0 0 4%}
@@ -126,7 +155,7 @@ nav a{transition:color .3s,border-color .3s}
 .contact input:focus,.contact textarea:focus{outline:none;border-color:var(--ink)}
 .contact button{width:100%;height:40px;margin-top:14px;background:var(--ink);color:#fff;border:0;font:15px "Noto Sans JP",sans-serif;cursor:pointer}
 .contact button:hover{background:#222}
-.direct{font-size:13px;color:#777;margin:4px 0 0;user-select:all}
+.direct{font-size:13px;color:#666;margin:4px 0 0;user-select:all}
 #sent{color:#2d817d;font-size:13px;margin:10px 0 0;min-height:1.5em}
 footer{text-align:center;padding:64px 0 calc(env(safe-area-inset-bottom,0px) + 32px);font:13px "Noto Sans JP",sans-serif}
 footer p{margin:0 0 14px}
@@ -148,19 +177,22 @@ footer svg{width:20px;height:20px;fill:#222}
 
 <div id="page">
 <nav id="nav" class="wrap" aria-label="サイト内">
-<a href="#top">入口</a><a href="#work-sakatonbo">作品</a><a href="#me">私</a><a href="#contact">連絡</a>
+<a href="#top">入口</a><a href="#works">作品</a><a href="#me">私</a><a href="#contact">連絡</a>
 </nav>
 
 <main>
 <section id="v-top" class="view">
+<h1 class="sr">幸田幸｜マーダーミステリー作家</h1>
 <div class="wrap"><div class="hero">
 <div class="shelf">
-<img src="img/home5.webp" alt="木の机に並んだ四冊の本">
+<img src="img/home5.webp" alt="木の机に並んだ五冊の本。背表紙に作品名が書かれている">
 <div id="spines"></div>
 </div>
 <div class="big" aria-hidden="true"><span>幸</span><span class="ta">田</span><span>幸</span></div>
 </div></div>
 </section>
+
+<section id="v-works" class="view"><div class="wrap list"><h1>作品</h1><ol id="works"></ol></div></section>
 
 <section id="v-work" class="view"><div class="wrap work" id="work"></div></section>
 
@@ -212,7 +244,7 @@ footer svg{width:20px;height:20px;fill:#222}
 </main>
 
 <footer>
-<p>© 2025 Sachi Kouda</p>
+<p>© 2021–2026 Sachi Kouda</p>
 <a href="https://x.com/kouda_sachi" aria-label="X（@kouda_sachi）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4L23 21.7h-6.8l-5.3-7-6.1 7H1.4l7.9-9L.9 2.3h7l4.8 6.4zm-1.2 17.4h1.9L7 4.2H5z"/></svg></a>
 </footer>
 </div>
@@ -220,19 +252,19 @@ footer svg{width:20px;height:20px;fill:#222}
 <script>
 {
 const works=[
-{id:'gishu',t:'蟻集',r:'ぎしゅう',img:'img/gishu.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間'],
+{id:'gishu',y:2021,t:'蟻集',r:'ぎしゅう',img:'img/gishu.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間'],
 story:'如月悠人は、地方の名家に婿入りし、知性・容姿・資産に恵まれた若き不動産王として名を馳せた男。かつて交易路の要地として賑わった山奥の宿「蓮華館」は、巨大な塀と美しい花々で知られたが、時代の変化とともに衰退していた。ある夜、静寂を破る火災が発生し、一室から焼死体が発見される。遺体の身元は如月悠人だった。その場に居合わせた７人の男女は、互いの胸中に異なる思惑を抱きながら、事件の真相を探り始める。',
 lh:'委託先',links:[['ジョルディーノ 様','https://joldeeno.com/murdermystery/gishu.html'],['マシュー 様','https://x.com/matthew_MmysG'],['NAGAKUTSU 様','https://www.nagakutsu.com/'],['これからミステリー 様','https://fno-mystery.co.jp/project/product_detail12/']]},
-{id:'sensan',t:'蝉散',r:'せんさん',img:'img/sensan.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間'],
+{id:'sensan',y:2022,t:'蝉散',r:'せんさん',img:'img/sensan.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間'],
 story:'15年前、小村で管理されていたウィルス「斑雪」が拡散し、村人全員が死亡。まだらな発疹を伴うその病は恐れられたが、今では研究者たちの尽力で治療法が確立されている。日本各地にある研究施設の一つ「附言坂研究所」は、地上は製薬会社を装い、地下で極秘かつ危険な物質の研究を行う絶対秘匿の場所。情報漏洩は許されず、持ち出しも不可能。2030年夏、灼熱の外界から隔絶された静寂の施設に、突如警告音が響き渡り、平衡が崩れ始める。',
 lh:'委託先',links:[['ジョルディーノ 様','https://joldeeno.com/murdermystery/sensan.html'],['マシュー 様','https://x.com/matthew_MmysG'],['NAGAKUTSU 様','https://www.nagakutsu.com/']]},
-{id:'jitsuzo',t:'実象、虚象',r:'じつぞう、きょぞう',img:'img/jitsuzo.webp',facts:['人数：5人用（男女比3:2）','時間：1泊2日','備考：茅ヶ崎の『8hotel』様とのコラボシナリオです。\n　　　部屋はおひとり様ずつ個別にございます。'],
+{id:'jitsuzo',y:2023,t:'実象、虚象',r:'じつぞう、きょぞう',img:'img/jitsuzo.webp',facts:['人数：5人用（男女比3:2）','時間：1泊2日','備考：茅ヶ崎の『8hotel』様とのコラボシナリオです。\n　　　部屋はおひとり様ずつ個別にございます。'],
 story:'一般人が決して知ることのない複数の謎の組織――その名は「salon」。互いに顔も知らず、目的も不明なまま、日常の裏で暗躍し、時にそれを支えているという。姿を隠すのには理由があり、その存在は畏怖と効果をもたらす。そんな「salon」にまつわる噂が集まる場所が8hotel。そこにある秘密は虚像か実像か、真相を知るには自ら飛び込むしかない。日常と非日常の狭間で、より深い闇が動き始める。',
 lh:'予約',links:[['公式サイト（イマーシブラボ）','https://immersivelab.jp/jitsuzokyozo_chigasaki#contact']]},
-{id:'chochin',t:'提灯鮟鱇',r:'ちょうちんあんこう',img:'img/chochin.webp',facts:['人数：1人用','時間：1～1.5時間','備考：マーダーミステリーではなく、対話型アトラクションです。'],
+{id:'chochin',y:2025,t:'提灯鮟鱇',r:'ちょうちんあんこう',img:'img/chochin.webp',facts:['人数：1人用','時間：1～1.5時間','備考：マーダーミステリーではなく、対話型アトラクションです。'],
 story:'昨夜から、大切な人との連絡が途絶えた。呼びかけても、応答はない。胸をかきむしるような不安と、逃れられない予感だけが残る。気づいたときには、あなたは暗闇の中にいた。冷たい椅子に座らされ、身じろぎすることもできない。闇の奥から、誰かの気配がじっとこちらを見つめている。静寂を切り裂くように、声が囁いた。「……水底へようこそ」',
 lh:'販売',links:[['BOOTH','https://kouda-sachi.booth.pm/items/7657731']]},
-{id:'sakatonbo',t:'逆蜻蛉',r:'さかとんぼ',img:'img/sakatonbo.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間半（解説含む）','備考：経験者向けの作品です。'],
+{id:'sakatonbo',y:2026,t:'逆蜻蛉',r:'さかとんぼ',img:'img/sakatonbo.webp',facts:['人数：7人用（男女比4:3）','時間：約4時間半（解説含む）','備考：経験者向けの作品です。'],
 story:'当日まで内容は明かされず、体験したあとも口外は禁止。いま話題のミステリーツアーに集まった7人が向かったのは、丘の上に建つ創業百年の老舗ホテル「ホテルアキツ」。誰もいないロビー、支配人室の隠し扉、どこまでも続く地下通路。重い扉の先で始まったツアーは、楽しい旅の高揚を少しずつ別のものへと変えていく。やがて鐘が鳴り、すべてが静かに裏返り始める。',
 lh:'',links:[]}
 ];
@@ -240,27 +272,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pos=[16.21,20.29,24.1,27.96,32.36];
 const nudge={'蟻':.03,'集':-.015,'蝉':-.02,'散':-.002,'実':-.015,'象':.068,'虚':.005,'提':.058,'灯':.005,'鮟':.005,'鱇':.05,'逆':.028,'蜻':-.012,'蛉':.018};
 document.getElementById('spines').innerHTML=works.map((w,i)=>`<a class="spine" style="left:${pos[i]}%;--d:${(1.6+i*.18).toFixed(2)}s" href="#work-${w.id}"><b>${[...w.t].map(ch=>`<span style="left:${nudge[ch]||0}em">${esc(ch)}</span>`).join('')}</b><small${w.id==='chochin'?' style="position:relative;left:.15em"':w.id==='jitsuzo'?' style="position:relative;left:.1em"':''}>幸<span class="ta">田</span>幸</small></a>`).join('');
+document.getElementById('works').innerHTML=works.slice().reverse().map((w,i)=>`<li style="--d:${(.2+i*.1).toFixed(2)}s"><a href="#work-${w.id}"><img src="${w.img}" alt="" loading="lazy"><b>${esc(w.t)}<small>（${esc(w.r)}）</small></b><span>${w.y}年・${esc(w.facts[0].replace('人数：','').replace(/（.*?）/,''))}</span></a></li>`).join('');
 const workEl=document.getElementById('work');
 const renderWork=id=>{
 const i=Math.max(0,works.findIndex(w=>w.id===id)),w=works[i],nx=works[i+1],pv=works[i-1];
 document.title=`${w.t}（${w.r}）｜幸田幸`;
-workEl.innerHTML=`<a class="back" href="#top">&lt;入口</a>
+workEl.innerHTML=`<a class="back" href="#works">&lt;作品一覧</a>
 <h1>${esc(w.t)}（${esc(w.r)}）</h1>
 <div class="top">${w.img?`<img src="${w.img}" alt="${esc(w.t)}のキービジュアル">`:`<div class="cover" aria-hidden="true">${esc(w.t)}</div>`}<div class="facts">${w.facts.length?`<p>【作品情報】</p>${w.facts.map(f=>`<p class="note">${esc(f)}</p>`).join('')}`:'<p class="soon">作品情報は準備中です。</p>'}</div></div>
 ${w.story?`<h2>【物語】</h2><p class="story">${esc(w.story)}</p>`:''}
 ${w.links.length?`<h2>【${esc(w.lh)}】</h2><ul>${w.links.map(([n,u])=>u?`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`:`<li><span>${esc(n)}</span></li>`).join('')}</ul>`:''}
 <div class="pager">${nx?`<a href="#work-${nx.id}">&lt;次の作品</a>`:'<span class="off">&lt;次の作品</span>'}${pv?`<a href="#work-${pv.id}">前の作品&gt;</a>`:'<span class="off">前の作品&gt;</span>'}</div>
-<a class="back" href="#top">&lt;入口</a>`;
+<a class="back" href="#works">&lt;作品一覧</a>`;
 };
 const nav=document.getElementById('nav');
 const route=()=>{
 const h=location.hash.slice(1)||'top';
-let v=h.startsWith('work-')?'work':(['top','me','contact'].includes(h)?h:'top');
+let v=h.startsWith('work-')?'work':(['top','works','me','contact'].includes(h)?h:'top');
 if(v==='work')renderWork(h.slice(5));
-else document.title={top:'幸田幸｜マーダーミステリー作家',me:'私｜幸田幸',contact:'連絡｜幸田幸'}[v];
+else document.title={top:'幸田幸｜マーダーミステリー作家',works:'作品｜幸田幸',me:'私｜幸田幸',contact:'連絡｜幸田幸'}[v];
 document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
 nav.hidden=false;
-nav.querySelectorAll('a').forEach(a=>{const t=a.getAttribute('href').slice(1);const on=t===h||(v==='top'&&t==='top')||(v==='work'&&t.startsWith('work-'));on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+nav.querySelectorAll('a').forEach(a=>{const t=a.getAttribute('href').slice(1);const on=t===h||(v==='top'&&t==='top')||((v==='work'||v==='works')&&t==='works');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
 window.scrollTo(0,0);
 };
 addEventListener('hashchange',route);route();

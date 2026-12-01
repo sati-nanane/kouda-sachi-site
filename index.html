@@ -238,7 +238,7 @@ lh:'',links:[]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pos=[16.21,20.29,24.1,27.96,32.36];
-const nudge={'蟻':.03,'集':-.015,'蝉':.01,'散':.028,'実':-.015,'象':.068,'虚':.005,'提':.058,'灯':.005,'鮟':.005,'鱇':.05,'逆':.058,'蜻':.018,'蛉':.048};
+const nudge={'蟻':.03,'集':-.015,'蝉':-.02,'散':-.002,'実':-.015,'象':.068,'虚':.005,'提':.058,'灯':.005,'鮟':.005,'鱇':.05,'逆':.028,'蜻':-.012,'蛉':.018};
 document.getElementById('spines').innerHTML=works.map((w,i)=>`<a class="spine" style="left:${pos[i]}%;--d:${(1.6+i*.18).toFixed(2)}s" href="#work-${w.id}"><b>${[...w.t].map(ch=>`<span style="left:${nudge[ch]||0}em">${esc(ch)}</span>`).join('')}</b><small${w.id==='chochin'?' style="position:relative;left:.15em"':''}>幸<span class="ta">田</span>幸</small></a>`).join('');
 const workEl=document.getElementById('work');
 const renderWork=id=>{

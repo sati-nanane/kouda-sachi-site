@@ -135,7 +135,7 @@ html.moving{cursor:progress}
 html.moving body{pointer-events:none}
 #spines{position:absolute;inset:0}
 .shelf{overflow:clip}
-.ori{position:absolute;left:60%;top:78%;width:13%;aspect-ratio:1;perspective:700px;z-index:2;pointer-events:none}
+.ori{position:absolute;left:60%;top:83.5%;width:13%;aspect-ratio:1;perspective:700px;z-index:2;pointer-events:none}
 .ori .paper,.ori .tg{position:absolute;inset:0;transform-style:preserve-3d}
 .ori i{position:absolute;inset:0;background:linear-gradient(135deg,#fff,#eeede8)}
 .ori .t{clip-path:polygon(0 0,100% 0,50% 50%);background:linear-gradient(180deg,#fafaf7,#e9e8e2)}
@@ -143,8 +143,16 @@ html.moving body{pointer-events:none}
 .ori .b{clip-path:polygon(0 100%,100% 100%,50% 50%);background:linear-gradient(0deg,#f1f0eb,#e4e3dc)}
 .ori .l{clip-path:polygon(0 0,0 100%,50% 50%);background:linear-gradient(90deg,#fff,#efeee9)}
 .ori .sh{background:#3a2a1a;opacity:0;filter:blur(5px);transform:translate(6%,8%) translateZ(-1px)}
-.topple{position:fixed;inset:0;z-index:51;display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.6vw,18px);perspective:1000px;pointer-events:none}
-.topple .book{width:min(15vw,128px);margin:0;transform-origin:50% 100%;opacity:0}
+.ori .s2{clip-path:polygon(0 0,100% 0,0 100%)}
+.ori .s3{clip-path:polygon(0 0,50% 50%,0 100%)}
+.pull,.slot{position:absolute;top:28.6%;height:62.9%;width:4%;transform:translateX(-50%);pointer-events:none}
+.slot{background:linear-gradient(90deg,#2a1d12cc,#4a3626aa 50%,#2a1d12cc);opacity:0}
+.pull{background:url(img/home5.webp) no-repeat;transform-origin:50% 100%;box-shadow:0 0 0 #0000}
+.pull .spine{left:50%!important;top:1.9%;height:93.8%;width:70%;animation:none!important}
+.lift{position:fixed;z-index:51;left:50%;top:50%;height:min(62vh,520px,105vw);width:auto;aspect-ratio:3/4;margin:0;transform-origin:0 0;pointer-events:none}
+.hero.zoomed .spine{cursor:pointer}
+.spine,nav a{-webkit-tap-highlight-color:transparent}
+.hero.zoomed .shelf{cursor:zoom-out}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:700px){.list ol{grid-template-columns:repeat(2,1fr);gap:28px 16px}.list b{font-size:16px}}
 /* 私 */
@@ -322,13 +330,50 @@ const veil=document.createElement('div');veil.id='veil';document.body.append(vei
 const hero=document.querySelector('.hero'),shelf=document.querySelector('.shelf'),shelfImg=shelf.querySelector('img'),spinesEl=document.getElementById('spines'),big=document.querySelector('.big');
 const viewOf=h=>{h=h.replace(/^#/,'')||'top';return h.startsWith('work-')?'work':(['top','works','me','contact'].includes(h)?h:'top')};
 let busy=false,made=[],temp=[];
-const A=(el,kf,o)=>{const a=el.animate(kf,{fill:'forwards',easing:'ease',...o});made.push(a);return a.finished};
+const A=(el,kf,o)=>{const a=el.animate(kf,{fill:'both',easing:'ease',...o});made.push(a);return a.finished};
 const fadeOut=(delay=0,duration=380)=>A(veil,[{opacity:0},{opacity:1}],{delay,duration});
-// 本や名前に寄っていく
-const zoom=(ox,oy,s,blur=0)=>{
-  for(const el of [shelfImg,spinesEl])el.style.transformOrigin=`${ox}% ${oy}%`;
-  const kf=[{transform:'none',filter:'blur(0)'},{transform:`scale(${s})`,filter:`blur(${blur}px)`}],o={duration:900,easing:'cubic-bezier(.55,0,.25,1)'};
-  return Promise.all([A(shelfImg,kf,o),A(spinesEl,kf,o),A(big,[{opacity:1},{opacity:0}],{duration:300}),fadeOut(560)]);
+// メニューの「作品」：背表紙全体が見えるところまで寄って止まる
+const ZO='0% 77%',ZS=1.62;let zoomed=false,zoomAs=[];
+const navTop=nav.querySelector('a[href="#top"]'),navWorks=nav.querySelector('a[href="#works"]');
+const setZoomNav=on=>{if(on){navTop.removeAttribute('aria-current');navWorks.setAttribute('aria-current','page')}else{navWorks.removeAttribute('aria-current');navTop.setAttribute('aria-current','page')}};
+const zoomIn=()=>{
+  if(zoomed)return;zoomed=true;works.forEach(w=>{new Image().src=w.img});hero.classList.add('zoomed');setZoomNav(true);
+  for(const el of [shelfImg,spinesEl])el.style.transformOrigin=ZO;
+  const o={duration:reduce.matches?1:750,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'};
+  zoomAs=[shelfImg.animate([{transform:'none'},{transform:`scale(${ZS})`}],o),spinesEl.animate([{transform:'none'},{transform:`scale(${ZS})`}],o),big.animate([{opacity:1},{opacity:0}],{...o,duration:reduce.matches?1:400})];
+};
+const zoomOut=(dur=600)=>{
+  if(!zoomed)return Promise.resolve();zoomed=false;hero.classList.remove('zoomed');setZoomNav(false);
+  const ps=zoomAs.map(a=>{a.playbackRate=a.effect.getTiming().duration/(reduce.matches?1:dur);a.reverse();return a.finished.catch(()=>{})});
+  return Promise.all(ps).then(()=>{zoomAs.forEach(a=>a.cancel());zoomAs=[];for(const el of [shelfImg,spinesEl])el.style.transformOrigin=''});
+};
+const resetZoom=()=>{zoomAs.forEach(a=>a.cancel());zoomAs=[];zoomed=false;hero.classList.remove('zoomed');for(const el of [shelfImg,spinesEl])el.style.transformOrigin=''};
+// 背表紙を押す：本を引き出すように手前に倒し、表紙を見せて作品ページへ
+const pullOut=(a,i)=>{
+  const w=works[i],box=`left:${pos[i]}%;`;
+  const slot=document.createElement('div');slot.className='slot';slot.style.cssText=box;
+  const pl=document.createElement('div');pl.className='pull';pl.style.cssText=box+`background-size:2500% 159%;background-position:${(pos[i]-2)/96*100}% ${28.6/37.1*100}%`;
+  const cl=a.cloneNode(true);cl.removeAttribute('href');cl.removeAttribute('style');pl.append(cl);
+  spinesEl.append(slot,pl);temp.push(slot,pl);a.style.visibility='hidden';temp.push({remove:()=>a.style.visibility=''});
+  const ps=[
+    A(slot,[{opacity:0},{opacity:1}],{duration:250}),
+    A(pl,[{transform:'translateX(-50%) perspective(700px) rotateX(0deg)',filter:'brightness(1)'},{transform:'translateX(-50%) perspective(700px) rotateX(24deg) translateY(-2%)',filter:'brightness(1.04)'}],{duration:480,easing:'cubic-bezier(.4,0,.3,1)'}),
+    A(big,[{opacity:getComputedStyle(big).opacity},{opacity:0}],{duration:300})
+  ];
+  // 表紙：倒れた本の位置から画面の中央へ
+  const lf=document.createElement('span');lf.className='book lift';lf.innerHTML=`<img src="${w.img}" alt="">`;
+  document.body.append(lf);temp.push(lf);
+  const fr=lf.getBoundingClientRect(),sr=a.getBoundingClientRect();
+  const fw=fr.width,fh=fr.height,cx=innerWidth/2-fw/2,cy=innerHeight/2-fh/2;
+  const sx=Math.max(sr.width*1.5,8)/fw,sy=sr.height*.9/fh;
+  lf.style.left=cx+'px';lf.style.top=cy+'px';
+  ps.push(A(lf,[
+    {transform:`translate(${sr.left+sr.width/2-cx-fw*sx/2}px,${sr.top-cy}px) scale(${sx},${sy}) perspective(600px) rotateY(70deg)`,opacity:0},
+    {opacity:1,offset:.25},
+    {transform:'translate(0,0) scale(1,1) perspective(600px) rotateY(0deg)',opacity:1}],{delay:380,duration:620,easing:'cubic-bezier(.3,.6,.25,1)'}));
+  ps.push(A(pl,[{opacity:1},{opacity:0}],{delay:480,duration:300}));
+  ps.push(fadeOut(1150,380));
+  return Promise.all(ps);
 };
 const toName=()=>Promise.all([
   A(big,[{transform:'translateX(-50%) scale(1)',filter:'blur(0)'},{transform:'translateX(-50%) scale(1.15)',filter:'blur(0)',offset:.35},{transform:'translateX(-50%) scale(2.6)',filter:'blur(10px)'}],{duration:950,easing:'cubic-bezier(.5,0,.3,1)'}),
@@ -338,37 +383,23 @@ const toName=()=>Promise.all([
 // 折り紙が机に飛んできて、折られ始める
 const toContact=()=>{
   const o=document.createElement('div');o.className='ori';o.setAttribute('aria-hidden','true');
-  o.innerHTML='<div class="paper"><i class="sh"></i><i class="l"></i><i class="b"></i><div class="tg"><i class="t"></i><i class="r"></i></div></div>';
+  o.innerHTML='<div class="paper"><i class="sh"></i><i class="sh s2"></i><i class="sh s3"></i><i class="l"></i><i class="b"></i><div class="tg"><i class="t"></i><i class="r"></i></div></div>';
   hero.append(o);temp.push(o);
-  const paper=o.querySelector('.paper'),tg=o.querySelector('.tg'),sh=o.querySelector('.sh'),r=o.querySelector('.r'),b=o.querySelector('.b');
+  const paper=o.querySelector('.paper'),tg=o.querySelector('.tg'),r=o.querySelector('.r'),b=o.querySelector('.b');
   const land='translate(0,0) rotateX(60deg) rotateY(0deg) rotateZ(-18deg)';
   const fly=A(paper,[
     {transform:'translate(330%,-620%) rotateX(15deg) rotateY(35deg) rotateZ(-200deg)'},
     {transform:'translate(90%,-170%) rotateX(35deg) rotateY(15deg) rotateZ(-70deg)',offset:.6},
     {transform:land}],{duration:600,easing:'cubic-bezier(.25,.6,.35,1)'});
-  const shade=A(sh,[{opacity:0},{opacity:.24}],{delay:450,duration:200});
-  const sq='polygon(0 0,100% 0,100% 100%,0 100%)',tri='polygon(0 0,100% 0,0 100%,0 100%)',small='polygon(0 0,50% 50%,0 100%,0 100%)';
-  const shape=A(sh,[{clipPath:sq},{clipPath:sq,offset:.3},{clipPath:tri,offset:.55},{clipPath:tri,offset:.75},{clipPath:small}],{delay:640,duration:620,composite:'replace'});
+  const [sh1,sh2,sh3]=o.querySelectorAll('.sh');
+  const shade=A(sh1,[{opacity:0},{opacity:.24,offset:.25},{opacity:.24,offset:.55},{opacity:0,offset:.75}],{delay:450,duration:800});
+  const shape=Promise.all([A(sh2,[{opacity:0},{opacity:.24,offset:.4},{opacity:.24,offset:.6},{opacity:0}],{delay:760,duration:450}),A(sh3,[{opacity:0},{opacity:.24}],{delay:1060,duration:200})]);
   const f1={delay:640,duration:300,easing:'cubic-bezier(.5,0,.3,1)'};
   const fold1=[{transform:'translateZ(0) rotate3d(1,-1,0,0deg)'},{transform:'translateZ(1px) rotate3d(1,-1,0,-178deg)'}];
   const f2={delay:960,duration:300,easing:'cubic-bezier(.5,0,.3,1)'};
   return Promise.all([fly,shade,shape,A(r,fold1,f1),A(b,fold1,f1),
     A(tg,[{transform:'translateZ(0) rotate3d(1,1,0,0deg)'},{transform:'translateZ(2px) rotate3d(1,1,0,178deg)'}],f2),
     fadeOut(1080,360)]);
-};
-// 作品ページから一覧へ：本がパタパタと倒れる
-const toList=()=>{
-  const t=document.createElement('div');t.className='topple';t.setAttribute('aria-hidden','true');
-  t.innerHTML=works.slice().reverse().map(w=>`<span class="book"><img src="${w.img}" alt=""></span>`).join('');
-  document.body.append(t);temp.push(t);
-  const bs=[...t.children];
-  const ps=[A(veil,[{opacity:0},{opacity:.96}],{duration:260})];
-  bs.forEach((b,i)=>{
-    ps.push(A(b,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,delay:60}));
-    ps.push(A(b,[{transform:'rotateX(0deg)',offset:0},{transform:'rotateX(-14deg)',offset:.25,easing:'cubic-bezier(.6,0,1,1)'},{transform:'rotateX(-86deg)',offset:.85},{transform:'rotateX(-80deg)',offset:.93},{transform:'rotateX(-86deg)'}],{delay:300+i*90,duration:420,easing:'linear',composite:'add'}));
-  });
-  ps.push(A(t,[{opacity:1},{opacity:0}],{delay:860,duration:280}));
-  return Promise.all(ps).then(()=>{veil.getAnimations().forEach(a=>a.cancel());veil.style.opacity=1});
 };
 // 一覧から作品へ：押した本に寄る
 const toWorkFromList=a=>{
@@ -382,7 +413,7 @@ const go=async(href,fx)=>{
   try{await(reduce.matches||!fx?fadeOut(0,reduce.matches?200:320):fx())}catch(e){}
   history.pushState(null,'',href);route();
   made.forEach(a=>{if(a.effect.target!==veil)a.cancel()});
-  temp.forEach(n=>n.remove());
+  temp.forEach(n=>n.remove());resetZoom();
   for(const el of [shelfImg,spinesEl])el.style.transformOrigin='';
   document.querySelectorAll('.list li').forEach(li=>{li.style.position='';li.style.zIndex=''});
   made=[];temp=[];
@@ -391,20 +422,23 @@ const go=async(href,fx)=>{
   document.documentElement.classList.remove('moving');busy=false;
   await back.finished.catch(()=>{});
 };
+document.addEventListener('click',e=>{if(zoomed&&!busy&&!e.target.closest('.spine,nav'))zoomOut()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&zoomed)zoomOut()});
+addEventListener('hashchange',resetZoom);
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');
   if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();if(busy)return;
   const href=a.getAttribute('href'),from=viewOf(location.hash),to=viewOf(href);
+  if(from==='top'&&to==='works'&&!reduce.matches){zoomIn();return}
+  if(from==='top'&&to==='top'){zoomOut();window.scrollTo({top:0,behavior:'smooth'});return}
   if(viewOf(href)===from&&(to!=='work'||href===location.hash)){window.scrollTo({top:0,behavior:'smooth'});return}
   let fx=null;
   if(from==='top'){
-    if(a.classList.contains('spine')){const i=works.findIndex(w=>'#work-'+w.id===href);fx=()=>zoom(pos[i],62,4.2,1.5)}
-    else if(to==='works')fx=()=>zoom(24,62,2.4,1);
-    else if(to==='me')fx=toName;
-    else if(to==='contact')fx=toContact;
-  }else if(from==='work'&&to==='works')fx=toList;
-  else if(from==='works'&&to==='work')fx=()=>toWorkFromList(a);
+    if(a.classList.contains('spine')){const i=works.findIndex(w=>'#work-'+w.id===href);fx=()=>pullOut(a,i)}
+    else if(to==='me')fx=()=>zoomOut(300).then(toName);
+    else if(to==='contact')fx=()=>zoomOut(300).then(toContact);
+  }else if(from==='works'&&to==='work')fx=()=>toWorkFromList(a);
   go(href,fx);
 });
 document.getElementById('form').addEventListener('submit',e=>{

@@ -145,10 +145,7 @@ html.moving body{pointer-events:none}
 .ori .sh{background:#3a2a1a;opacity:0;filter:blur(5px);transform:translate(6%,8%) translateZ(-1px)}
 .ori .s2{clip-path:polygon(0 0,100% 0,0 100%)}
 .ori .s3{clip-path:polygon(0 0,50% 50%,0 100%)}
-.pull,.slot{position:absolute;top:28.6%;height:62.9%;width:4%;transform:translateX(-50%);pointer-events:none}
-.slot{background:linear-gradient(90deg,#2a1d12cc,#4a3626aa 50%,#2a1d12cc);opacity:0}
-.pull{background:url(img/home5.webp) no-repeat;transform-origin:50% 100%;box-shadow:0 0 0 #0000}
-.pull .spine{left:50%!important;top:1.9%;height:93.8%;width:70%;animation:none!important}
+.fly{position:fixed;z-index:52;margin:0;font-family:var(--brush);line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;transform-origin:0 0;pointer-events:none;white-space:nowrap}
 .lift{position:fixed;z-index:51;left:50%;top:50%;height:min(62vh,520px,105vw);width:auto;aspect-ratio:3/4;margin:0;transform-origin:0 0;pointer-events:none}
 .hero.zoomed .spine{cursor:pointer}
 .spine,nav a{-webkit-tap-highlight-color:transparent}
@@ -349,30 +346,29 @@ const zoomOut=(dur=600)=>{
 };
 const resetZoom=()=>{zoomAs.forEach(a=>a.cancel());zoomAs=[];zoomed=false;hero.classList.remove('zoomed');for(const el of [shelfImg,spinesEl])el.style.transformOrigin=''};
 // 背表紙を押す：本を引き出すように手前に倒し、表紙を見せて作品ページへ
-const pullOut=(a,i)=>{
-  const w=works[i],box=`left:${pos[i]}%;`;
-  const slot=document.createElement('div');slot.className='slot';slot.style.cssText=box;
-  const pl=document.createElement('div');pl.className='pull';pl.style.cssText=box+`background-size:2500% 159%;background-position:${(pos[i]-2)/96*100}% ${28.6/37.1*100}%`;
-  const cl=a.cloneNode(true);cl.removeAttribute('href');cl.removeAttribute('style');pl.append(cl);
-  spinesEl.append(slot,pl);temp.push(slot,pl);a.style.visibility='hidden';temp.push({remove:()=>a.style.visibility=''});
-  const ps=[
-    A(slot,[{opacity:0},{opacity:1}],{duration:250}),
-    A(pl,[{transform:'translateX(-50%) perspective(700px) rotateX(0deg)',filter:'brightness(1)'},{transform:'translateX(-50%) perspective(700px) rotateX(24deg) translateY(-2%)',filter:'brightness(1.04)'}],{duration:480,easing:'cubic-bezier(.4,0,.3,1)'}),
-    A(big,[{opacity:getComputedStyle(big).opacity},{opacity:0}],{duration:300})
-  ];
-  // 表紙：倒れた本の位置から画面の中央へ
+// 背表紙を押す：題名の文字が背表紙から飛び立ち、表紙になって作品ページへ
+const flyTitle=(a,i)=>{
+  const w=works[i],chars=[...a.querySelectorAll('b > span')],sm=a.querySelector('small');
+  const T=Math.min(innerHeight*.13,innerWidth*.16,110),n=chars.length,cx=innerWidth/2,top0=innerHeight/2-n*T/2;
+  const k0=zoomed?ZS:1,ps=[A(big,[{opacity:getComputedStyle(big).opacity},{opacity:0}],{duration:300}),A(sm,[{opacity:1},{opacity:0}],{duration:300})];
   const lf=document.createElement('span');lf.className='book lift';lf.innerHTML=`<img src="${w.img}" alt="">`;
   document.body.append(lf);temp.push(lf);
-  const fr=lf.getBoundingClientRect(),sr=a.getBoundingClientRect();
-  const fw=fr.width,fh=fr.height,cx=innerWidth/2-fw/2,cy=innerHeight/2-fh/2;
-  const sx=Math.max(sr.width*1.5,8)/fw,sy=sr.height*.9/fh;
-  lf.style.left=cx+'px';lf.style.top=cy+'px';
-  ps.push(A(lf,[
-    {transform:`translate(${sr.left+sr.width/2-cx-fw*sx/2}px,${sr.top-cy}px) scale(${sx},${sy}) perspective(600px) rotateY(70deg)`,opacity:0},
-    {opacity:1,offset:.25},
-    {transform:'translate(0,0) scale(1,1) perspective(600px) rotateY(0deg)',opacity:1}],{delay:380,duration:620,easing:'cubic-bezier(.3,.6,.25,1)'}));
-  ps.push(A(pl,[{opacity:1},{opacity:0}],{delay:480,duration:300}));
-  ps.push(fadeOut(1150,380));
+  const fr=lf.getBoundingClientRect();lf.style.left=cx-fr.width/2+'px';lf.style.top=innerHeight/2-fr.height/2+'px';
+  ps.push(A(lf,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{delay:760,duration:420,easing:'cubic-bezier(.3,.6,.3,1)'}));
+  chars.forEach((c,k)=>{
+    const r=c.getBoundingClientRect(),f=document.createElement('span');
+    f.className='fly';f.textContent=c.textContent;
+    f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font-size:${parseFloat(getComputedStyle(c).fontSize)*k0}px`;
+    document.body.append(f);temp.push(f);
+    const s=T/r.height,tx=cx-r.left-r.width*s/2,ty=top0+T*k-r.top,dir=k%2?1:-1;
+    ps.push(A(f,[
+      {transform:'translate(0,0) scale(1) rotate(0deg)'},
+      {transform:`translate(${tx*.45+dir*innerWidth*.04}px,${ty*.45-innerHeight*.12}px) scale(${1+(s-1)*.45}) rotate(${dir*14}deg)`,offset:.5},
+      {transform:`translate(${tx}px,${ty}px) scale(${s}) rotate(0deg)`}],{delay:k*70,duration:650,easing:'cubic-bezier(.35,0,.25,1)'}));
+    ps.push(A(f,[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(3px)'}],{delay:860+k*40,duration:300}));
+  });
+  a.querySelector('b').style.visibility='hidden';temp.push({remove:()=>{a.querySelector('b').style.visibility=''}});
+  ps.push(fadeOut(1250,330));
   return Promise.all(ps);
 };
 const toName=()=>Promise.all([
@@ -435,7 +431,7 @@ document.addEventListener('click',e=>{
   if(viewOf(href)===from&&(to!=='work'||href===location.hash)){window.scrollTo({top:0,behavior:'smooth'});return}
   let fx=null;
   if(from==='top'){
-    if(a.classList.contains('spine')){const i=works.findIndex(w=>'#work-'+w.id===href);fx=()=>pullOut(a,i)}
+    if(a.classList.contains('spine')){const i=works.findIndex(w=>'#work-'+w.id===href);fx=()=>flyTitle(a,i)}
     else if(to==='me')fx=()=>zoomOut(300).then(toName);
     else if(to==='contact')fx=()=>zoomOut(300).then(toContact);
   }else if(from==='works'&&to==='work')fx=()=>toWorkFromList(a);
